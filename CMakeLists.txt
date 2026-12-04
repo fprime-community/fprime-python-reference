@@ -21,5 +21,8 @@ include(FprimePython)
 fprime_setup_included_code()
 
 
+# Project configuration, including the choice of the Python console
+add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/config-overrides")
+
 # This includes project-wide objects
 add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/FprimePythonReference")
