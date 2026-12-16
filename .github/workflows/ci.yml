@@ -80,9 +80,25 @@ jobs:
             echo "No nasa/fprime-gds pr-${PR_NUMBER} branch (HTTP ${code}); keeping the pinned version"
           fi
       - name: "Build"
+        id: build
         uses: nasa/fprime-actions/build@devel
         with:
           jobs: "8"
+      # F´ component checklist 5.2: the F´ components this topology instantiates were built into a
+      # deployment. Recorded for the exact F´ commit a dispatcher asked for; the nasa/fprime
+      # external-CI orchestrator relays the record to that commit's checklists.
+      - name: "Checklist evidence (deployment)"
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: lib/fprime
+          root: "."
+          name: ReferenceDeployment
+          platform: Linux
+          topology: ReferenceDeployment.ReferenceDeployment
+          commit: ${{ inputs.fprime_ref }}
       - name: "Integration Tests"
         uses: nasa/fprime-actions/run-integration-tests@devel
         with:
